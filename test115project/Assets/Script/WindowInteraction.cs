@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class WindowInteraction : MonoBehaviour
+public class WindowInteraction : MonoBehaviour, IGameSaveState
 {
     [Header("--- 房間與窗戶物件設定 ---")]
     [Tooltip("房間背景的 SpriteRenderer")]
@@ -25,6 +25,21 @@ public class WindowInteraction : MonoBehaviour
 
     private bool hasLeftRoom = false;
     private bool hasTriggeredShock = false;
+
+    public string CaptureSaveState() => $"{(hasLeftRoom ? 1 : 0)},{(hasTriggeredShock ? 1 : 0)}";
+
+    public void RestoreSaveState(string state)
+    {
+        string[] values = state.Split(',');
+        hasLeftRoom = values.Length > 0 && values[0] == "1";
+        hasTriggeredShock = values.Length > 1 && values[1] == "1";
+        if (roomSpriteRenderer != null)
+        {
+            Sprite sprite = hasLeftRoom ? afterLeaveNoWindowSprite : initialWithWindowSprite;
+            if (sprite != null) roomSpriteRenderer.sprite = sprite;
+        }
+        if (windowObject != null) windowObject.SetActive(!hasLeftRoom);
+    }
 
     private void Start()
     {

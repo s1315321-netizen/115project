@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 
-public class SafeBox : Interactable
+public class SafeBox : Interactable, IGameSaveState
 {
     [Header("--- UI 設定 ---")]
     public GameObject safeUI;
@@ -29,6 +29,16 @@ public class SafeBox : Interactable
     private bool isOpened = false;
     private bool isInteracting = false;
     private PlayerMovement playerMovement;
+
+    public string CaptureSaveState() => $"{(isOpened ? 1 : 0)},{(physicalKeyObject != null && physicalKeyObject.activeSelf ? 1 : 0)}";
+
+    public void RestoreSaveState(string state)
+    {
+        string[] values = state.Split(',');
+        isOpened = values.Length > 0 && values[0] == "1";
+        if (isOpened && safeRenderer != null && openedSprite != null) safeRenderer.sprite = openedSprite;
+        if (physicalKeyObject != null && values.Length > 1) physicalKeyObject.SetActive(values[1] == "1");
+    }
 
     void Start()
     {

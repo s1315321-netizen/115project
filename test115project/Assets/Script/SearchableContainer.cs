@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SearchableContainer : Interactable
+public class SearchableContainer : Interactable, IGameSaveState
 {
     [Header("--- 翻找設定 ---")]
     [Tooltip("需要按住 E 幾秒才算完成")]
@@ -25,6 +25,14 @@ public class SearchableContainer : Interactable
     private float holdTimer = 0f;
     private PlayerMovement playerMovement;
     private Vector3 initialCanvasScale;
+
+    public string CaptureSaveState() => hasSearched ? "1" : "0";
+
+    public void RestoreSaveState(string state)
+    {
+        hasSearched = state == "1";
+        if (hasSearched) SpawnDroppedItemIfNeeded();
+    }
 
     void Start()
     {
@@ -115,17 +123,24 @@ public class SearchableContainer : Interactable
         if (progressBarCanvas != null) progressBarCanvas.SetActive(false);
         RestorePlayerMovement();
 
-        // 掉落實體道具到旁邊
-        if (itemToDrop != null && worldItemPrefab != null)
-        {
-            Vector3 spawnPos = dropPoint != null ? dropPoint.position : transform.position + new Vector3(1f, 0f, 0f);
-            GameObject droppedObj = Instantiate(worldItemPrefab, spawnPos, Quaternion.identity);
+        SpawnDroppedItemIfNeeded();
+    }
 
-            PickupItem pickup = droppedObj.GetComponent<PickupItem>();
-            if (pickup != null)
-            {
-                pickup.itemData = itemToDrop;
-            }
+    private void SpawnDroppedItemIfNeeded()
+    {
+        if (!hasSearched || itemToDrop == null || worldItemPrefab == null) return;
+        string pickupID = GameSaveSystem.GetStableObjectId(this) + "/drop";
+        if (GameSaveSystem.Instance != null && GameSaveSystem.Instance.WasPickupCollected(pickupID)) return;
+        foreach (var pickup in FindObjectsOfType<PickupItem>(true))
+            if (pickup != null && pickup.PersistentSaveID == pickupID) return;
+
+        Vector3 spawnPos = dropPoint != null ? dropPoint.position : transform.position + new Vector3(1f, 0f, 0f);
+        GameObject droppedObj = Instantiate(worldItemPrefab, spawnPos, Quaternion.identity);
+        PickupItem droppedPickup = droppedObj.GetComponent<PickupItem>();
+        if (droppedPickup != null)
+        {
+            droppedPickup.itemData = itemToDrop;
+            droppedPickup.persistentSaveID = pickupID;
         }
     }
 

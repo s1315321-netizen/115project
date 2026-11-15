@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class RoomChangeTrigger : MonoBehaviour
+public class RoomChangeTrigger : MonoBehaviour, IGameSaveState
 {
     [Header("--- 房間背景更換設定 ---")]
     [Tooltip("拖入起始房間的 SpriteRenderer 物件")]
@@ -22,6 +22,19 @@ public class RoomChangeTrigger : MonoBehaviour
     public AudioClip changeSound;
 
     private bool hasChanged = false;
+
+    public string CaptureSaveState() => hasChanged ? "1" : "0";
+
+    public void RestoreSaveState(string state)
+    {
+        hasChanged = state == "1";
+        if (!hasChanged) return;
+        if (roomSpriteRenderer != null && afterLeaveNoWindowSprite != null)
+            roomSpriteRenderer.sprite = afterLeaveNoWindowSprite;
+        if (objectsToDisableOnLeave != null)
+            foreach (GameObject obj in objectsToDisableOnLeave)
+                if (obj != null) obj.SetActive(false);
+    }
 
     private void Start()
     {

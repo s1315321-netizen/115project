@@ -90,12 +90,21 @@ public class SceneLoader : MonoBehaviour
     {
         if (isTransitioning) return;
         var saves = GameSaveSystem.Instance;
-        if (saves != null && saves.CreateSlot() < 0)
+        if (saves == null)
         {
-            ShowSaveSlots();
+            StartCoroutine(FadeAndLoadRoutine(firstSceneName));
             return;
         }
-        StartCoroutine(FadeAndLoadRoutine(firstSceneName));
+
+        int lastPlayedSlot = saves.GetLastPlayedSlot();
+        if (lastPlayedSlot >= 0)
+        {
+            saves.LoadSlot(lastPlayedSlot);
+            return;
+        }
+
+        if (saveSlotsMenu != null) saveSlotsMenu.ShowCreateGameScreen();
+        else ShowSaveSlots();
     }
 
     private void CreateCanvasSaveButton()

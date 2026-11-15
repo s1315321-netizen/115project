@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class VictoryDoor : Interactable
+public class VictoryDoor : Interactable, IGameSaveState
 {
     [Header("--- 勝利通關設定 ---")]
     [Tooltip("開啟這扇門所需的鑰匙名稱或 ID (需與 InventoryManager 一致)")]
@@ -21,6 +21,15 @@ public class VictoryDoor : Interactable
     public AudioClip doorOpenSound;
 
     private bool isUnlocked = false;
+
+    public string CaptureSaveState() => isUnlocked ? "1" : "0";
+
+    public void RestoreSaveState(string state)
+    {
+        isUnlocked = state == "1";
+        if (victoryCanvas != null) victoryCanvas.SetActive(isUnlocked);
+        if (isUnlocked) Time.timeScale = 0f;
+    }
 
     void Start()
     {

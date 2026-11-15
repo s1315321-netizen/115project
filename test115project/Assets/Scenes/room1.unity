@@ -4291,7 +4291,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   flashlightLight: {fileID: 187089070}
-  toggleKey: 102
   isLightOn: 1
   maxBattery: 100
   currentBattery: 100

@@ -5,9 +5,8 @@ using UnityEngine.Rendering.Universal;
 
 public class FlashlightController : MonoBehaviour
 {
-    [Header("--- Light & Toggle Settings ---")]
+    [Header("--- Light Settings ---")]
     public Light2D flashlightLight;
-    public KeyCode toggleKey = KeyCode.F;
     public bool isLightOn = true;
 
     [Header("--- Battery Settings ---")]
@@ -64,23 +63,13 @@ public class FlashlightController : MonoBehaviour
         // 暫停時不處理操作與耗電
         if (PauseManager.IsGamePaused) return;
 
-        // 1. 開關手電筒 (F)
-        if (Input.GetKeyDown(toggleKey))
-        {
-            if (currentBattery > 0)
-            {
-                isLightOn = !isLightOn;
-                ApplyLightState();
-            }
-        }
-
-        // 2. 更換電池 (R)
+        // 更換電池 (R)
         if (Input.GetKeyDown(reloadKey))
         {
             TryReloadBattery();
         }
 
-        // 3. 電量消耗與閃爍
+        // 電量消耗與閃爍
         if (isLightOn && currentBattery > 0)
         {
             currentBattery -= drainRate * Time.deltaTime;

@@ -218,7 +218,7 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
-    public void RestoreItems(List<string> savedIDs)
+    public void RestoreItems(List<string> savedIDs, List<SavedItemData> savedItems = null)
     {
         items.Clear();
         if (savedIDs != null)
@@ -227,7 +227,15 @@ public class InventoryManager : MonoBehaviour
             foreach (string id in savedIDs)
             {
                 PickupItem source = System.Array.Find(availableItems, p => p != null && p.itemData != null && p.itemData.itemID == id);
-                if (source != null) items.Add(source.itemData);
+                if (source != null)
+                {
+                    items.Add(source.itemData);
+                    continue;
+                }
+
+                SavedItemData snapshot = savedItems != null ? savedItems.Find(x => x != null && x.itemID == id) : null;
+                if (snapshot != null)
+                    items.Add(new Item { itemID = snapshot.itemID, itemName = snapshot.itemName, description = snapshot.description });
             }
         }
         RefreshUI();

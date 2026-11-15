@@ -53,6 +53,12 @@ public class SaveSlotsMenu : MonoBehaviour
         rootCanvas.gameObject.SetActive(true);
     }
 
+    public void ShowCreateGameScreen()
+    {
+        Show();
+        OpenCreateGame();
+    }
+
     public void Hide()
     {
         if (rootCanvas != null) rootCanvas.gameObject.SetActive(false);
