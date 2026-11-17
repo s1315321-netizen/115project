@@ -2889,6 +2889,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 101
+  persistentSaveID: 
   itemData:
     itemID: tip
     itemName: "\u7D19\u689D"
@@ -3580,6 +3581,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 101
+  persistentSaveID: 
   itemData:
     itemID: key102
     itemName: "102\u865F\u623F\u9470\u5319"
@@ -16020,6 +16022,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 101
+  persistentSaveID: 
   itemData:
     itemID: bigkey
     itemName: mainkey
@@ -20035,6 +20038,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactKey: 101
+  persistentSaveID: 
   itemData:
     itemID: tool
     itemName: "\u64AC\u68CD"
