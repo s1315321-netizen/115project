@@ -51,6 +51,8 @@ public class VictoryDoor : Interactable, IGameSaveState
                 InventoryManager.Instance.RemoveItem(requiredKeyID);
             }
 
+            DeleteActiveSave();
+
             // 啟動如同死亡畫面般的依序結算流程
             StartCoroutine(VictorySequenceRoutine());
         }
@@ -65,6 +67,15 @@ public class VictoryDoor : Interactable, IGameSaveState
         }
     }
 
+    private void DeleteActiveSave()
+    {
+        GameSaveSystem saves = GameSaveSystem.Instance;
+        if (saves != null && saves.ActiveSlot >= 0)
+        {
+            saves.DeleteSlot(saves.ActiveSlot);
+        }
+    }
+
     private IEnumerator VictorySequenceRoutine()
     {
         isUnlocked = true;
@@ -76,7 +87,12 @@ public class VictoryDoor : Interactable, IGameSaveState
             doorAudioSource.PlayOneShot(doorOpenSound);
         }
 
-        // 2. 如果有設定黑幕轉場，先平滑變黑（製造逃脫的儀式感）
+        // 2. 先啟用勝利介面，並可選擇使用黑幕轉場。
+        if (victoryCanvas != null)
+        {
+            victoryCanvas.SetActive(true);
+        }
+
         if (fadeCanvasGroup != null)
         {
             fadeCanvasGroup.gameObject.SetActive(true);
@@ -91,16 +107,10 @@ public class VictoryDoor : Interactable, IGameSaveState
             fadeCanvasGroup.alpha = 1f;
         }
 
-        // 3. 顯示勝利結算 UI
-        if (victoryCanvas != null)
-        {
-            victoryCanvas.SetActive(true);
-        }
-
-        // 4. 凍結遊戲時間（使背景靜止）
+        // 3. 凍結遊戲時間（使背景靜止）
         Time.timeScale = 0f;
 
-        // 5. 顯示並解鎖滑鼠游標供玩家點擊按鈕
+        // 4. 顯示並解鎖滑鼠游標供玩家點擊按鈕
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
     }

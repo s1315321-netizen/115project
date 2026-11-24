@@ -147,6 +147,10 @@ public class SimpleDeathSystem : MonoBehaviour
         {
             ghostObj.transform.position = ghostSpawnPoint.position;
         }
+        if (ghostAiScript is GhostChaseAI ghostChaseAI)
+        {
+            ghostChaseAI.ResetChase();
+        }
         if (ghostAiScript != null)
         {
             ghostAiScript.enabled = true;

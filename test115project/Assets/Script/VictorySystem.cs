@@ -56,6 +56,7 @@ public class VictorySystem : Interactable
 
             hasWon = true;
             PauseManager.DisablePause();
+            DeleteActiveSave();
 
             StartCoroutine(VictoryProcess());
         }
@@ -78,9 +79,7 @@ public class VictorySystem : Interactable
             doorAudioSource.PlayOneShot(doorOpenSound);
         }
 
-        yield return new WaitForSeconds(0.5f);
-
-        // 2. 啟用結算介面，並將所有 Alpha 歸零
+        // 2. 立即啟用勝利介面，再播放淡入動畫。
         if (victoryCanvasObj != null)
         {
             victoryCanvasObj.SetActive(true);
@@ -109,6 +108,15 @@ public class VictorySystem : Interactable
         Time.timeScale = 0f;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+    }
+
+    private void DeleteActiveSave()
+    {
+        GameSaveSystem saves = GameSaveSystem.Instance;
+        if (saves != null && saves.ActiveSlot >= 0)
+        {
+            saves.DeleteSlot(saves.ActiveSlot);
+        }
     }
 
     private IEnumerator FadeInGroup(CanvasGroup group, float duration)
